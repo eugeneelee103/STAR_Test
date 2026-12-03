@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>직무 성향 테스트 — SAP STAR</title>
+<style>
+  :root {
+    --sap-blue:       #0070F2;
+    --sap-blue-mid:   #89D0FE;
+    --sap-blue-pale:  #D1EFFF;
+    --sap-dark:       #222E3A;
+    --sap-gray:       #6A7B8C;
+    --sap-white:      #FFFFFF;
+    --sap-bg:         #F5F5F5;
+    --shadow-card:    0 2px 8px rgba(34,46,58,.2), 0 0 2px rgba(34,46,58,.1);
+    --radius-xl:  16px;
+    --radius-lg:  12px;
+    --radius-md:  8px;
+    --radius-pill:999px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: '72','SAP72',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    background: var(--sap-bg);
+    color: var(--sap-dark);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+  #root {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    max-width: 430px;
+    margin: 0 auto;
+    background: var(--sap-bg);
+  }
+
+  /* ── 공통 header / footer ── */
+  .header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--sap-white);
+    border-bottom: 2px solid var(--sap-blue);
+  }
+  .logo {
+    font-size: 15px; font-weight: 700;
+    color: var(--sap-blue); letter-spacing: 2px;
+  }
+  .header-tag {
+    font-size: 13px; font-weight: 700; color: var(--sap-blue);
+    background: var(--sap-blue-pale); padding: 4px 12px;
+    border-radius: var(--radius-pill);
+  }
+  .footer {
+    background: var(--sap-white);
+    border-top: 1px solid #EBEBEB;
+    padding: 14px 16px calc(env(safe-area-inset-bottom) + 20px);
+  }
+
+  /* ── 버튼 ── */
+  .btn-primary {
+    width: 100%; background: var(--sap-blue); color: var(--sap-white);
+    border: none; border-radius: var(--radius-md);
+    padding: 15px; font-size: 16px; font-weight: 700; cursor: pointer;
+    transition: background .15s, transform .15s cubic-bezier(.34,1.56,.64,1);
+  }
+  .btn-primary:active { background: #005CC4; transform: scale(.96); }
+  .btn-outline {
+    width: 100%; background: var(--sap-white); color: var(--sap-blue);
+    border: 1.5px solid var(--sap-blue); border-radius: var(--radius-md);
+    padding: 14px; font-size: 16px; font-weight: 700; cursor: pointer;
+    transition: background .15s, transform .18s cubic-bezier(.34,1.56,.64,1);
+  }
+  .btn-outline:active { background: var(--sap-blue-pale); transform: scale(.96); }
+
+  /* ── SAP Token 태그 ── */
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: var(--sap-blue-pale); border: 1px solid var(--sap-blue-mid);
+    border-radius: var(--radius-pill); padding: 3px 10px 3px 6px;
+    font-size: 12px; font-weight: 700; color: var(--sap-blue); width: fit-content;
+  }
+  .tag::before {
+    content: ''; display: block; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--sap-blue);
+  }
+
+  /* ── SAP MessageHighlight ── */
+  .highlight {
+    background: var(--sap-white); border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card); overflow: hidden; display: flex;
+  }
+  .highlight-bar { width: 4px; background: var(--sap-blue); flex-shrink: 0; }
+  .highlight-content {
+    display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px;
+  }
+  .highlight-text { font-size: 13px; line-height: 1.6; color: var(--sap-gray); }
+
+  /* ──────────────── LANDING ──────────────── */
+  #page-landing {
+    display: flex; flex-direction: column; min-height: 100svh;
+    background: var(--sap-bg);
+    animation: pageSlideIn .32s cubic-bezier(.22,1,.36,1) both;
+  }
+  #page-landing .main { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .hero-card {
+    background: var(--sap-white); border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card); overflow: hidden;
+    animation: cardFadeUp .4s cubic-bezier(.22,1,.36,1) .06s both;
+  }
+  .hero-img-wrap {
+    width: 100%; aspect-ratio: 16/9; background: var(--sap-blue-pale); overflow: hidden;
+  }
+  .hero-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-body { padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 10px; }
+  .hero-title { font-size: 26px; font-weight: 700; line-height: 1.3; color: var(--sap-dark); }
+  .hero-desc { font-size: 14px; line-height: 1.65; color: var(--sap-gray); }
+  .meta-row { display: flex; gap: 8px; }
+  .meta-pill {
+    font-size: 12px; font-weight: 600; color: var(--sap-gray);
+    background: var(--sap-bg); padding: 4px 10px; border-radius: var(--radius-pill);
+  }
+  #page-landing .highlight { animation: cardFadeUp .4s cubic-bezier(.22,1,.36,1) .14s both; }
+
+  /* ──────────────── QUIZ ──────────────── */
+  #page-quiz {
+    display: none; flex-direction: column; min-height: 100svh; background: var(--sap-bg);
+  }
+  #page-quiz.visible { display: flex; }
+  #page-quiz.enter { opacity: 0; transform: translateX(32px); }
+  #page-quiz.slide {
+    opacity: 1; transform: translateX(0);
+    transition: opacity .28s cubic-bezier(.22,1,.36,1), transform .28s cubic-bezier(.22,1,.36,1);
+  }
+  .quiz-counter { font-size: 13px; font-weight: 600; color: var(--sap-gray); }
+  .quiz-back-btn {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    background: none; border: none; border-radius: 50%;
+    color: var(--sap-blue); cursor: pointer; padding: 0;
+    transition: background .15s ease, opacity .15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .quiz-back-btn:hover { background: var(--sap-blue-pale); }
+  .quiz-back-btn.hidden { opacity: 0; pointer-events: none; }
+  /* TabBar */
+  .tab-bar { display: flex; gap: 3px; padding: 12px 16px 0; background: var(--sap-white); }
+  .tab-seg {
+    flex: 1; height: 3px; border-radius: 2px; background: #EBEBEB; transition: background .3s;
+  }
+  .tab-seg.done  { background: var(--sap-blue-mid); }
+  .tab-seg.active{ background: var(--sap-blue); }
+  /* Progress */
+  .progress-wrap { background: var(--sap-white); padding: 6px 16px 14px; }
+  .progress-track { height: 3px; background: var(--sap-blue-pale); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--sap-blue); border-radius: 2px; transition: width .4s cubic-bezier(.22,1,.36,1); }
+  /* Question card */
+  .question-card {
+    margin: 16px 16px 0; background: var(--sap-white);
+    border-radius: var(--radius-xl); box-shadow: var(--shadow-card); overflow: hidden;
+    animation: cardFadeUp .35s cubic-bezier(.22,1,.36,1) both;
+  }
+  .q-img-wrap { width: 100%; aspect-ratio: 16/7; background: var(--sap-blue-pale); overflow: hidden; }
+  .q-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .q-body { padding: 16px 20px 18px; }
+  .q-text { font-size: 17px; font-weight: 700; line-height: 1.5; color: var(--sap-dark); }
+  /* Timeline */
+  .timeline { padding: 12px 16px 24px; display: flex; flex-direction: column; }
+  .timeline-item { display: flex; gap: 10px; align-items: flex-start; }
+  .timeline-track {
+    display: flex; flex-direction: column; align-items: center;
+    padding-top: 14px; flex-shrink: 0; width: 14px;
+  }
+  .timeline-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    border: 2px solid var(--sap-blue); background: var(--sap-white);
+    box-shadow: 0 0 0 2px var(--sap-blue-pale); flex-shrink: 0;
+    transition: background .2s, border-color .2s, transform .2s cubic-bezier(.34,1.56,.64,1);
+  }
+  .timeline-dot.selected { background: var(--sap-blue); transform: scale(1.3); }
+  .timeline-line {
+    width: 1px; flex: 1; min-height: 10px; margin: 2px 0;
+    background: repeating-linear-gradient(to bottom,var(--sap-blue-mid) 0,var(--sap-blue-mid) 4px,transparent 4px,transparent 8px);
+  }
+  .timeline-card {
+    flex: 1; margin-bottom: 8px; position: relative;
+    background: var(--sap-white); border: 1px solid #EBEBEB;
+    border-radius: 0 12px 12px 12px; padding: 12px 14px;
+    text-align: left; cursor: pointer; display: flex;
+    align-items: center; justify-content: space-between; gap: 8px;
+    overflow: hidden; -webkit-tap-highlight-color: transparent;
+    transition: border-color .2s, background .2s, transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s, opacity .25s;
+  }
+  .timeline-card::before {
+    content: ''; position: absolute; left: -6px; top: 14px;
+    border-top: 5px solid transparent; border-bottom: 5px solid transparent;
+    border-right: 6px solid white; filter: drop-shadow(-1px 0 0 #EBEBEB);
+    transition: border-right-color .2s;
+  }
+  .timeline-card:active:not(:disabled) { transform: scale(.96); box-shadow: 0 1px 4px rgba(0,112,242,.12); }
+  .timeline-card.selected {
+    background: var(--sap-blue); border-color: var(--sap-blue); transform: scale(.985);
+  }
+  .timeline-card.selected::before { border-right-color: var(--sap-blue); filter: none; }
+  .timeline-card.dimmed { opacity: .32; transform: scale(.985); pointer-events: none; }
+  .timeline-card .ripple {
+    position: absolute; inset: 0; background: rgba(255,255,255,.22);
+    border-radius: inherit; animation: rippleFlash .4s ease-out forwards; pointer-events: none;
+  }
+  .card-text {
+    font-size: 15px; font-weight: 600; color: var(--sap-dark); flex: 1; transition: color .2s;
+  }
+  .timeline-card.selected .card-text { color: var(--sap-white); }
+  .chevron { color: var(--sap-gray); flex-shrink: 0; transition: color .2s, transform .2s cubic-bezier(.34,1.56,.64,1); }
+  .timeline-card.selected .chevron { color: rgba(255,255,255,.75); transform: translateX(4px); }
+
+  /* ──────────────── RESULT ──────────────── */
+  #page-result {
+    display: none; flex-direction: column; min-height: 100svh; background: var(--sap-bg);
+  }
+  #page-result.visible { display: flex; animation: pageSlideIn .35s cubic-bezier(.22,1,.36,1) both; }
+  #page-result .main { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .result-card {
+    background: var(--sap-white); border-radius: var(--radius-xl); box-shadow: var(--shadow-card);
+    padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    animation: cardFadeUp .4s cubic-bezier(.22,1,.36,1) .08s both;
+  }
+  .result-top { display: flex; align-items: center; gap: 16px; }
+  .ring-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
+  .ring-label { font-size: 11px; font-weight: 600; color: var(--sap-gray); }
+  .result-meta { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .result-breadcrumb { font-size: 11px; color: var(--sap-gray); line-height: 1.4; letter-spacing: .1px; }
+  .result-breadcrumb span { color: var(--sap-blue-mid); margin: 0 3px; }
+  .result-title { display: none; }
+  .result-job-title-text { font-size: 20px; font-weight: 700; line-height: 1.3; color: var(--sap-dark); margin-top: 2px; }
+  .result-subtitle-text { font-size: 13px; color: var(--sap-gray); margin-top: 4px; line-height: 1.4; }
+  .result-desc { font-size: 14px; line-height: 1.7; color: var(--sap-gray); }
+  .result-teams-label { font-size: 11px; font-weight: 700; color: var(--sap-gray); text-transform: uppercase; letter-spacing: .5px; }
+  .result-teams-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .result-team-tag { font-size: 12px; color: var(--sap-blue); background: var(--sap-blue-pale); border-radius: 6px; padding: 4px 10px; font-weight: 500; }
+  .traits { display: flex; flex-wrap: wrap; gap: 6px; }
+  .trait {
+    display: inline-flex; border: 1px solid var(--sap-blue-mid);
+    border-radius: var(--radius-pill); padding: 2px;
+  }
+  .trait-inner {
+    background: var(--sap-blue); color: var(--sap-white);
+    font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-pill);
+  }
+  #page-result .highlight { animation: cardFadeUp .4s cubic-bezier(.22,1,.36,1) .16s both; }
+  .mentor-card {
+    background: var(--sap-white); border-radius: var(--radius-xl); box-shadow: var(--shadow-card);
+    padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    animation: cardFadeUp .4s cubic-bezier(.22,1,.36,1) .24s both;
+  }
+  .mentor-label { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--sap-gray); }
+  .mentor-header { display: flex; align-items: center; gap: 14px; }
+  .mentor-avatar {
+    width: 52px; height: 52px; border-radius: 50%; background: var(--sap-blue-mid);
+    overflow: hidden; flex-shrink: 0; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700; color: var(--sap-white);
+  }
+  .mentor-avatar img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+  .mentor-info { display: flex; flex-direction: column; gap: 5px; }
+  .mentor-name { font-size: 15px; font-weight: 700; color: var(--sap-dark); }
+  .mentor-role {
+    display: inline-block; background: var(--sap-blue-pale); color: var(--sap-blue);
+    font-size: 12px; font-weight: 600; padding: 2px 10px;
+    border-radius: var(--radius-pill); width: fit-content;
+  }
+  .mentor-desc { font-size: 13px; line-height: 1.65; color: var(--sap-gray); }
+  .mentor-status {
+    font-size: 12px; line-height: 1.55; color: var(--sap-blue);
+    background: var(--sap-blue-pale); border-radius: var(--radius-md);
+    padding: 7px 12px; display: none;
+  }
+  .mentor-status.visible { display: block; }
+  .qr-link {
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    background: var(--sap-bg); border-radius: var(--radius-lg); padding: 14px;
+    text-decoration: none; cursor: pointer;
+    transition: background .15s, transform .18s cubic-bezier(.34,1.56,.64,1);
+  }
+  .qr-link:active { background: var(--sap-blue-pale); transform: scale(.97); }
+  .qr-img {
+    width: 100%; max-width: 160px; aspect-ratio: 1/1; object-fit: contain;
+    border-radius: var(--radius-md); border: 1px solid #E0E0E0;
+    background: var(--sap-white); display: block;
+  }
+  .qr-placeholder {
+    width: 120px; height: 120px; border-radius: var(--radius-md);
+    border: 1px solid #E0E0E0; background: var(--sap-white);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--sap-blue-mid); font-size: 11px; font-weight: 600; letter-spacing: .5px;
+  }
+  .qr-caption { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--sap-blue); }
+
+  /* ── Runner-up 카드 ── */
+  .runner-card {
+    background: var(--sap-white); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card); padding: 13px 16px;
+    display: flex; align-items: center; gap: 12px; cursor: pointer;
+    transition: transform .15s cubic-bezier(.34,1.56,.64,1);
+  }
+  .runner-card:active { transform: scale(.97); }
+  .runner-rank {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    background: var(--sap-blue-pale); border: 1.5px solid var(--sap-blue-mid);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: var(--sap-blue);
+  }
+  .runner-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .runner-team { font-size: 11px; color: var(--sap-gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .runner-job  { font-size: 14px; font-weight: 700; color: var(--sap-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .runner-pct  { font-size: 12px; font-weight: 700; color: var(--sap-blue); flex-shrink: 0; }
+
+  /* ── 애니메이션 ── */
+  @keyframes pageSlideIn { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes cardFadeUp  { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes rippleFlash { 0%{opacity:.9} 100%{opacity:0} }
+
+  /* ── Browse 필터 버튼 ── */
+  .browse-filter-btn {
+    flex-shrink: 0; background: var(--sap-bg); border: 1.5px solid #DCDCDC;
+    border-radius: var(--radius-pill); padding: 5px 14px;
+    font-size: 13px; font-weight: 600; color: var(--sap-gray); cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+    white-space: nowrap;
+  }
+  .browse-filter-btn.active {
+    background: var(--sap-blue); border-color: var(--sap-blue); color: var(--sap-white);
+  }
+
+  /* ── Browse 직무 카드 (3컬럼 그리드) ── */
+  .browse-card {
+    background: var(--sap-white); border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card); padding: 12px 10px 14px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    cursor: pointer; text-align: center;
+    transition: transform .15s cubic-bezier(.34,1.56,.64,1), box-shadow .15s;
+  }
+  .browse-card:active { transform: scale(.95); box-shadow: none; }
+  .browse-card-icon {
+    width: 44px; height: 44px; border-radius: var(--radius-md);
+    background: var(--sap-blue-pale); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+  }
+  .browse-card-team { font-size: 10px; color: var(--sap-gray); line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .browse-card-job { font-size: 11px; font-weight: 700; color: var(--sap-dark); line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .browse-card-divider { width: 100%; border: none; border-top: 1px solid #EBEBEB; margin: 2px 0; }
+  .browse-card-teams { display: flex; flex-direction: column; gap: 3px; width: 100%; }
+  .browse-card-teams-label { font-size: 9px; font-weight: 600; color: var(--sap-gray); text-transform: uppercase; letter-spacing: .4px; }
+  .browse-card-team-tag { font-size: 9px; color: var(--sap-blue); background: var(--sap-blue-pale); border-radius: 4px; padding: 2px 5px; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; text-align: left; }
+</style>
+</head>
+<body>
+<div id="root">
+
+  <!-- ══════════════ LANDING ══════════════ -->
+  <div id="page-landing">
+    <header class="header">
+      <span class="logo">SAP STAR</span>
+    </header>
+
+    <main class="main">
+      <div class="hero-card">
+        <div class="hero-img-wrap">
+          <img src="" alt="" class="hero-img" id="landing-hero-img" style="display:none" />
+        </div>
+        <div class="hero-body">
+          <span class="tag">직무 성향 테스트</span>
+          <h1 class="hero-title">나는 어떤<br>직무 유형일까?</h1>
+          <p class="hero-desc">짧은 선택으로 나의 직무 성향을 발견하고<br>딱 맞는 SAP 멘토를 만나보세요.</p>
+          <div class="meta-row">
+            <span class="meta-pill" id="landing-total">— 개 질문</span>
+            <span class="meta-pill">약 1분</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="highlight">
+        <div class="highlight-bar"></div>
+        <div class="highlight-content">
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="none" style="flex-shrink:0;margin-top:1px">
+            <circle cx="9" cy="9" r="8" fill="#D1EFFF" stroke="#0070F2" stroke-width="1.2"/>
+            <path d="M9 8v5M9 6.3v.01" stroke="#0070F2" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <p class="highlight-text">3가지 결과 유형 중 하나로 분류되며, 유형별 추천 멘토를 확인할 수 있어요.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer" style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn-primary" id="btn-start">테스트 시작하기</button>
+      <button class="btn-outline" id="btn-landing-browse">모든 직무 둘러보기</button>
+    </footer>
+  </div>
+
+  <!-- ══════════════ QUIZ ══════════════ -->
+  <div id="page-quiz">
+    <header class="header">
+      <button class="quiz-back-btn hidden" id="quiz-back-btn" aria-label="이전 질문">
+        <svg width="9" height="15" viewBox="0 0 9 15" fill="none">
+          <path d="M8 1L2 7.5L8 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <span class="logo">SAP STAR</span>
+      <span class="quiz-counter" id="quiz-counter"></span>
+    </header>
+    <div class="tab-bar" id="tab-bar"></div>
+    <div class="progress-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+    <div class="question-card" id="question-card">
+      <div class="q-img-wrap" id="q-img-wrap">
+        <img src="" alt="" class="q-img" id="q-img" style="display:none" />
+      </div>
+      <div class="q-body"><p class="q-text" id="q-text"></p></div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+
+  <!-- ══════════════ RESULT ══════════════ -->
+  <div id="page-result">
+    <header class="header">
+      <span class="logo">SAP STAR</span>
+      <span class="header-tag">결과</span>
+    </header>
+
+    <main class="main">
+      <div class="result-card">
+        <div class="result-top">
+          <div class="ring-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80" id="ring-svg">
+              <circle cx="40" cy="40" r="30" fill="none" stroke="#E8E8E8" stroke-width="6"/>
+              <circle id="ring-circle" cx="40" cy="40" r="30" fill="none"
+                stroke="#0070F2" stroke-width="6" stroke-linecap="round"
+                stroke-dasharray="188.5" stroke-dashoffset="188.5"
+                transform="rotate(-90 40 40)"/>
+              <text id="ring-text" x="40" y="45" text-anchor="middle"
+                font-size="14" font-weight="700" fill="#0070F2"
+                font-family="'72',sans-serif"></text>
+            </svg>
+            <span class="ring-label">매칭</span>
+          </div>
+          <div class="result-meta">
+            <p class="result-breadcrumb" id="result-breadcrumb"></p>
+            <span class="tag" id="result-type-tag"></span>
+            <h1 class="result-title" id="result-title"></h1>
+            <p class="result-job-title-text" id="result-job-title"></p>
+            <p class="result-subtitle-text" id="result-subtitle"></p>
+          </div>
+        </div>
+        <p class="result-desc" id="result-desc"></p>
+        <div class="traits" id="result-traits"></div>
+        <div id="result-teams" style="display:none;flex-direction:column;gap:6px">
+          <p class="result-teams-label">관련 팀</p>
+          <div id="result-teams-list" class="result-teams-list"></div>
+        </div>
+      </div>
+
+      <div class="highlight">
+        <div class="highlight-bar"></div>
+        <div class="highlight-content">
+          <svg width="16" height="16" viewBox="0 0 18 18" fill="none" style="flex-shrink:0;margin-top:1px">
+            <circle cx="9" cy="9" r="8" fill="#D1EFFF" stroke="#0070F2" stroke-width="1.2"/>
+            <path d="M9 8v5M9 6.3v.01" stroke="#0070F2" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <p class="highlight-text">SAP STAR 멘토링 프로그램에 지원하면 아래 추천 멘토를 직접 만날 수 있어요.</p>
+        </div>
+      </div>
+
+      <div class="mentor-card">
+        <p class="mentor-label">추천 멘토</p>
+        <div class="mentor-header">
+          <div class="mentor-avatar" id="mentor-avatar"></div>
+          <div class="mentor-info">
+            <span class="mentor-name" id="mentor-name"></span>
+            <span class="mentor-role" id="mentor-role"></span>
+          </div>
+        </div>
+        <p class="mentor-desc" id="mentor-desc"></p>
+        <p class="mentor-status" id="mentor-status"></p>
+        <a class="qr-link" id="mentor-linkedin" href="#" target="_blank" rel="noopener noreferrer">
+          <div id="qr-area"></div>
+          <span class="qr-caption">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="flex-shrink:0">
+              <rect x="2" y="2" width="20" height="20" rx="4" fill="#0A66C2"/>
+              <path d="M7 10v7M7 7.5v.01M12 17v-4c0-1.1.9-2 2-2s2 .9 2 2v4M12 10v7" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            LinkedIn 프로필 보기
+          </span>
+        </a>
+      </div>
+
+      <!-- 2·3순위 -->
+      <div id="runner-up-section" style="display:none;flex-direction:column;gap:8px">
+        <p style="font-size:12px;font-weight:700;color:var(--sap-gray);letter-spacing:.8px;text-transform:uppercase">이런 직무도 잘 맞아요</p>
+        <div id="runner-up-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </main>
+
+    <footer class="footer" style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn-outline" id="btn-back-to-browse" style="display:none">← 목록으로</button>
+      <button class="btn-outline" id="btn-browse">모든 직무 둘러보기</button>
+      <button class="btn-outline" id="btn-retry">다시 테스트하기</button>
+    </footer>
+  </div>
+
+  <!-- ══════════════ BROWSE ══════════════ -->
+  <div id="page-browse" style="display:none;flex-direction:column;min-height:100svh;background:var(--sap-bg)">
+    <header class="header">
+      <button id="btn-browse-back" style="background:none;border:none;cursor:pointer;padding:4px;display:flex;align-items:center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M15 19l-7-7 7-7" stroke="#0070F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <span class="logo" style="position:absolute;left:50%;transform:translateX(-50%)">모든 직무</span>
+      <span style="width:28px"></span>
+    </header>
+
+    <div style="background:var(--sap-white);padding:10px 16px 0;border-bottom:1px solid #EBEBEB">
+      <div id="browse-filter" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none">
+        <button class="browse-filter-btn active" data-cat="전체">전체</button>
+        <button class="browse-filter-btn" data-cat="Pre-sales">Pre-sales</button>
+        <button class="browse-filter-btn" data-cat="Post-sales">Post-sales</button>
+        <button class="browse-filter-btn" data-cat="GCO(Global Cloud Operations)">GCO</button>
+        <button class="browse-filter-btn" data-cat="Product&Engineering">Engineering</button>
+      </div>
+    </div>
+
+    <main style="flex:1;padding:12px 16px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start;overflow-y:auto" id="browse-list"></main>
+  </div>
+
+</div>
+
+<script>
+// ── 데이터 ──────────────────────────────────────────────
+const QUIZ = {
+  // 직무-차원 가중치 테이블 (D1~D8, 1~5점)
+  // D1기술구현 D2데이터분석 D3고객대면 D4콘텐츠 D5자기학습 D6논리전략 D7협업운영 D8시스템사고
+  jobDims: {
+    r1:  [1,1,7,1,1,1,2,1],  // Solution Advisor: D3★ J=7, D7 J=2
+    r2:  [1,1,1,1,1,5,1,1],  // Value Advisory: D6 solo J=5
+    r3:  [1,1,5,1,1,1,5,1],  // Sales Development Executives: D3+D7 combo J=5+5
+    r5:  [1,1,3,1,1,8,1,1],  // Technical Quality Manager: D6★ J=8, D3 J=3
+    r6:  [1,5,1,1,1,1,1,1],  // Services Sales: D2 solo J=5
+    r7:  [1,1,1,1,1,1,3,1],  // Enterprise Architect: D7 solo J=3
+    r8:  [5,1,1,1,1,1,5,1],  // Customer Delivery Manager: D1+D7 combo J=5+5
+    r9:  [1,1,1,5,4,1,1,1],  // Digital Customer Engagement Manager: D4★ J=5 + D5 J=4
+    r10: [1,5,1,1,5,1,1,1],  // Technical Support Manager: D2+D5 combo J=5+5
+    r11: [6,1,1,1,1,1,1,1],  // 코어 개발 Developer: D1★ J=6
+    r12: [1,1,1,1,1,1,1,6],  // 인프라 지원 Developer: D8★ J=6
+    r13: [1,1,1,5,1,1,1,5],  // 프로덕트 개발 Developer: D4+D8 combo J=5+5
+    r14: [1,3,1,1,3,3,1,1],  // 테크니컬 써포트 Developer: D2+D5+D6 균형 J=3+3+3
+  },
+  // 직무별 실제 달성 가능한 최대 dot (전수조사 3^13 기준)
+  // 분기 문항 때문에 모든 차원 동시 최대 불가 → 이론값 대신 실측값으로 정규화
+  jobNorm: {
+    r1:80, r2:50, r3:82, r5:80, r6:50, r7:38, r8:74, r9:60, r10:66, r11:56, r12:46, r13:58, r14:54
+  },
+  questions: [
+    {
+      id: 1,
+      question: "새로운 기술이나 툴을 접했을 때 나는?",
+      image: "",
+      options: [
+        { text: "직접 설치하고 코드를 짜보면서 익힌다",             scores: { D1:2,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } },
+        { text: "개념을 먼저 이해하고 필요할 때 적용해본다",        scores: { D1:1,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } },
+        { text: "어떤 문제를 해결하는지 비즈니스 관점에서 먼저 파악한다", scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } }
+      ]
+    },
+    {
+      id: 2,
+      question: "숫자나 데이터를 다룰 때 나는?",
+      image: "",
+      options: [
+        { text: "데이터 안에서 패턴이나 인사이트를 찾는 게 재미있다", scores: { D1:0,D2:2,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } },
+        { text: "필요한 수치를 정리하고 표로 만드는 정도는 익숙하다", scores: { D1:0,D2:1,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } },
+        { text: "숫자보다는 맥락과 스토리로 이해하는 편이다",        scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } }
+      ]
+    },
+    {
+      id: 3,
+      question: "처음 보는 사람 앞에서 발표하거나 설명해야 할 때 나는?",
+      image: "",
+      options: [
+        { text: "오히려 에너지가 올라가고 자신감이 생긴다",          scores: { D1:0,D2:0,D3:2,D4:0,D5:0,D6:0,D7:0,D8:0 } },
+        { text: "준비만 충분하면 크게 어렵지 않다",                  scores: { D1:0,D2:0,D3:1,D4:0,D5:0,D6:0,D7:0,D8:0 } },
+        { text: "가능하면 자료로 대신하거나 글로 전달하고 싶다",     scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } }
+      ]
+    },
+    {
+      id: 4,
+      question: "발표 자료나 보고서를 만들 때 나는?",
+      image: "",
+      options: [
+        { text: "구조와 디자인에 신경 쓰며 깔끔하게 만드는 걸 즐긴다", scores: { D1:0,D2:0,D3:0,D4:2,D5:0,D6:0,D7:0,D8:0 } },
+        { text: "내용 전달에 집중하고 필요한 만큼만 꾸민다",          scores: { D1:0,D2:0,D3:0,D4:1,D5:0,D6:0,D7:0,D8:0 } },
+        { text: "자료 만들기보다 직접 구현하거나 분석하는 게 더 맞는다", scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } }
+      ]
+    },
+    {
+      id: 5,
+      question: "모르는 분야가 생겼을 때 나는?",
+      image: "",
+      options: [
+        { text: "답이 나올 때까지 파고든다. 끝을 봐야 직성이 풀린다", scores: { D1:0,D2:0,D3:0,D4:0,D5:2,D6:0,D7:0,D8:0 } },
+        { text: "필요한 만큼 공부하고, 모르면 빠르게 물어본다",       scores: { D1:0,D2:0,D3:0,D4:0,D5:1,D6:0,D7:0,D8:0 } },
+        { text: "개요 정도만 파악하고 전체 흐름을 먼저 잡는다",       scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } }
+      ]
+    },
+    {
+      id: 6,
+      question: "어떤 문제를 풀 때 나는?",
+      image: "",
+      options: [
+        { text: "전체 구조를 먼저 그리고 논리적으로 단계를 나눠서 접근한다", scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:2,D7:0,D8:0 } },
+        { text: "문제를 정의한 뒤 관련 데이터나 사례를 찾아본다",         scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:1,D7:0,D8:0 } },
+        { text: "일단 해보면서 감을 잡는 편이다",                        scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } }
+      ]
+    },
+    {
+      id: 7,
+      question: "팀 프로젝트에서 나는?",
+      image: "",
+      options: [
+        { text: "여러 사람을 조율하고 일정을 관리하는 역할이 잘 맞는다", scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:2,D8:0 } },
+        { text: "맡은 파트를 책임지고, 필요할 때 소통한다",              scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:1,D8:0 } },
+        { text: "혼자 깊게 파고드는 파트를 맡을 때 가장 잘 된다",        scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } }
+      ]
+    },
+    {
+      id: 8,
+      question: "컴퓨터나 IT 인프라에 대해 나는?",
+      image: "",
+      options: [
+        { text: "시스템이 어떻게 돌아가는지 내부 구조가 궁금하다",     scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:2 } },
+        { text: "사용하는 데 불편하지 않은 수준으로 알고 있다",        scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:1 } },
+        { text: "결과물이 잘 작동하면 내부는 몰라도 된다고 생각한다",  scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } }
+      ]
+    },
+    {
+      id: 9,
+      question: "내가 가장 잘한다고 느끼는 순간은?",
+      image: "",
+      options: [
+        { text: "코드나 시스템을 직접 만들고 작동시켰을 때",            scores: { D1:2,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } },
+        { text: "복잡한 시스템의 구조를 파악하고 깔끔하게 정리했을 때", scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:2 } },
+        { text: "상대방이 내 설명을 듣고 \"이해했다\"고 했을 때",       scores: { D1:0,D2:0,D3:2,D4:0,D5:0,D6:0,D7:0,D8:0 } }
+      ]
+    },
+    {
+      id: 10,
+      question: "일할 때 어떤 상황이 더 잘 맞나?",
+      image: "",
+      options: [
+        { text: "고객이나 외부 사람을 직접 만나 설득하고 관계를 만드는 상황", scores: { D1:0,D2:0,D3:2,D4:0,D5:0,D6:0,D7:0,D8:0 } },
+        { text: "큰 그림을 그리고 전략적인 방향을 제시하는 상황",            scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:2,D7:0,D8:0 } },
+        { text: "데이터를 분석해서 숫자로 근거를 만드는 상황",               scores: { D1:0,D2:2,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } }
+      ]
+    },
+    {
+      id: 11,
+      question: "새로운 것을 배울 때 나는?",
+      image: "",
+      options: [
+        { text: "스스로 찾아서 깊게 공부하는 편이다. 알 때까지 파고든다",  scores: { D1:0,D2:0,D3:0,D4:0,D5:2,D6:0,D7:0,D8:0 } },
+        { text: "사람들한테 직접 물어보거나 설명 들으며 빠르게 습득한다",   scores: { D1:0,D2:0,D3:2,D4:0,D5:0,D6:0,D7:0,D8:0 } },
+        { text: "직접 만들거나 구현해보면서 익히는 게 가장 잘 된다",        scores: { D1:2,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } }
+      ]
+    },
+    {
+      id: 12,
+      question: "일이 잘 됐을 때, 그 이유를 되짚어보면?",
+      image: "",
+      options: [
+        { text: "관련된 사람들을 잘 조율하고 흐름을 끊기지 않게 했다",      scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:2,D8:0 } },
+        { text: "자료나 결과물을 보기 좋게 잘 정리해서 전달했다",           scores: { D1:0,D2:0,D3:0,D4:2,D5:0,D6:0,D7:0,D8:0 } },
+        { text: "처음부터 방향을 잘 잡고 논리적으로 실행했다",              scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:2,D7:0,D8:0 } }
+      ]
+    },
+    {
+      id: 13,
+      question: "지금 나에게 가장 잘 맞는 작업 스타일은?",
+      image: "",
+      options: [
+        { text: "데이터나 수치를 뜯어보며 의미를 찾는 것",                  scores: { D1:0,D2:2,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 } },
+        { text: "모르는 걸 혼자 조용히 탐구하고 정리하는 것",               scores: { D1:0,D2:0,D3:0,D4:0,D5:2,D6:0,D7:0,D8:0 } },
+        { text: "여러 사람과 의견을 나누며 함께 결론을 만드는 것",           scores: { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:2,D8:0 } }
+      ]
+    }
+  ],
+  results: [
+    { id:"r1",  entity:"SAP Korea",      boardArea:"Customer Value Group",  category:"Pre-sales",                    jobTitle:"Solution Advisor",                    title:"Solution Advisor",                    subtitle:"고객의 비즈니스 문제를 SAP 솔루션으로 풀어주는 전문가", description:"고객의 업무 프로세스를 파악하고 SAP 애플리케이션이 어떻게 문제를 해결하는지 설명합니다. 비즈니스 감각과 제품 지식을 함께 갖춘 역할입니다.",         traits:["비즈니스 이해","제품 지식","고객 소통"],    mentor:{ name:"가나다", role:"Solution Advisor",                    description:"", photo:"02_이미지/멘토/r1/photo.jpg",  qr:"02_이미지/멘토/r1/qr.png",  linkedin:"https://www.linkedin.com/in/", status:"해당 멘토는 1년동안 같은 팀에서 근무할 예정이에요." }, teams:["FSM-S/4 Public","FSM-oCFO","Business Applications 2","AI, Data and Platform Solution Advisory","Digital Solution Advisory"] },
+    { id:"r2",  entity:"SAP Korea",      boardArea:"Customer Value Group",  category:"Pre-sales",                    jobTitle:"Value Advisory",                      title:"Value Advisory",                      subtitle:"고객과 함께 SAP의 가치를 설계하는 어드바이저",          description:"고객의 비즈니스를 깊이 이해하고 SAP 솔루션이 가져다주는 가치를 스토리로 전달합니다. 발표와 케이스 스터디를 통해 고객의 의사결정을 이끕니다.",         traits:["발표력","스토리텔링","고객 이해"],          mentor:{ name:"홍수연", role:"Value Advisory",                      description:"", photo:"02_이미지/멘토/r2/photo.jpg",  qr:"02_이미지/멘토/r2/qr.png",  linkedin:"https://www.linkedin.com/in/", status:"해당 멘토는 Digital Solution Advisory 팀으로 이동했어요." }, teams:[] },
+    { id:"r3",  entity:"SAP Korea",      boardArea:"Customer Value Group",  category:"Pre-sales",                    jobTitle:"Sales Development Executives",        title:"Sales Development Executives",        subtitle:"새로운 영업 기회를 만들어내는 파이프라인 개척자",        description:"아웃바운드 전략과 시장 분석을 통해 잠재 고객을 발굴합니다. 초기 신뢰를 쌓고 영업 기회를 만들어내는 것이 핵심입니다.",                              traits:["아웃바운드 영업","시장 분석","관계 구축"],   mentor:{ name:"박지민", role:"Sales Development Executives",        description:"", photo:"02_이미지/멘토/r3/photo.jpg",  qr:"02_이미지/멘토/r3/qr.png",  linkedin:"https://www.linkedin.com/in/", status:"해당 멘토는 1년동안 같은 팀에서 근무할 예정이에요." }, teams:["Digital Hub - Sales Development Executives"] },
+    { id:"r5",  entity:"SAP Korea",      boardArea:"Customer Value Group",  category:"Post-sales",                   jobTitle:"Technical Quality Manager",           title:"Technical Quality Manager",           subtitle:"고객 현장에서 SAP 솔루션을 구현하는 현장 전문가",        description:"고객사의 요구사항을 분석하고 SAP 솔루션을 직접 구축·구현합니다. 기술 역량과 프로젝트 실행력을 함께 발휘하는 현장 전문가입니다.",                     traits:["기술 구현","요구사항 분석","프로젝트 실행"],  mentor:{ name:"정세림", role:"Technical Quality Manager",           description:"", photo:"02_이미지/멘토/r5/photo.jpg",  qr:"02_이미지/멘토/r5/qr.png",  linkedin:"https://www.linkedin.com/in/", status:"해당 멘토는 Solution Consultant 팀으로 이동했어요." }, teams:[] },
+    { id:"r6",  entity:"SAP Korea",      boardArea:"Customer Value Group",  category:"Post-sales",                   jobTitle:"Services Sales",                      title:"Services Sales",                      subtitle:"논리와 데이터로 서비스 가치를 증명하는 세일즈",          description:"SAP 서비스의 가치를 수치와 논리로 설득합니다. IT 생태계 이해를 바탕으로 고객에게 최적의 서비스를 제안합니다.",                                        traits:["논리적 사고","데이터 분석","IT 이해"],      mentor:{ name:"김미래", role:"Services Sales",                      description:"", photo:"02_이미지/멘토/r6/photo.jpg",  qr:"02_이미지/멘토/r6/qr.png",  linkedin:"https://www.linkedin.com/in/", status:"해당 멘토는 Solution Consultant 팀으로 이동했어요." }, teams:[] },
+    { id:"r7",  entity:"SAP Korea",      boardArea:"Customer Value Group",  category:"Post-sales",                   jobTitle:"Enterprise Architect",                title:"Enterprise Architect",                subtitle:"고객사 디지털 전환의 전체 그림을 그리는 아키텍트",       description:"고객사의 모든 비즈니스 프로세스를 문서화하고 SAP 서비스로 완전한 디지털 전환이 이루어지도록 설계합니다. 전략적 시각과 기술 이해를 모두 갖춘 역할입니다.", traits:["전체 설계","DX 전략","문서화"],             mentor:{ name:"임수진", role:"Enterprise Architect",                description:"", photo:"02_이미지/멘토/r7/photo.jpg",  qr:"02_이미지/멘토/r7/qr.png",  linkedin:"https://www.linkedin.com/in/", status:"해당 멘토는 Solution Advisory 팀으로 이동했어요." }, teams:[] },
+    { id:"r8",  entity:"SAP Korea",      boardArea:"Customer Value Group",  category:"Post-sales",                   jobTitle:"Customer Delivery Manager",           title:"Customer Delivery Manager",           subtitle:"고객 딜리버리를 끝까지 완수하는 매니저",                description:"Private Cloud ERP 분야에서 고객의 딜리버리를 세심하게 관장합니다. 고객 만족과 서비스 품질을 동시에 책임지는 역할입니다.",                             traits:["딜리버리 관리","고객 만족","세심함"],        mentor:{ name:"조휘정", role:"Customer Delivery Manager",           description:"", photo:"02_이미지/멘토/r8/photo.jpg",  qr:"02_이미지/멘토/r8/qr.png",  linkedin:"https://www.linkedin.com/in/", status:"해당 멘토는 1년동안 같은 팀에서 근무할 예정이에요." }, teams:[] },
+    { id:"r9",  entity:"SAP Korea",      boardArea:"Customer Value Group",  category:"GCO(Global Cloud Operations)", jobTitle:"Digital Customer Engagement Manager", title:"Digital Customer Engagement Manager", subtitle:"클라우드 고객과 디지털로 소통하는 인게이지먼트 매니저",   description:"클라우드 서비스를 이용하는 고객과 디지털 채널로 긴밀히 소통하며 성공적인 사용을 돕습니다. 고객 관계 관리와 운영 감각이 모두 필요한 역할입니다.",         traits:["고객 관계","디지털 소통","운영 감각"],      mentor:{ name:"라마바", role:"Digital Customer Engagement Manager", description:"", photo:"02_이미지/멘토/r9/photo.jpg",  qr:"02_이미지/멘토/r9/qr.png",  linkedin:"https://www.linkedin.com/in/", status:"해당 멘토는 1년동안 같은 팀에서 근무할 예정이에요." }, teams:["GCO(Global Cloud Operations) M&O","GCO(Global Cloud Operations) GL"] },
+    { id:"r10", entity:"SAP Korea",      boardArea:"Customer Value Group",  category:"GCO(Global Cloud Operations)", jobTitle:"Technical Support Manager",           title:"Technical Support Manager",           subtitle:"클라우드 서비스 기술 지원을 담당하는 전문가",            description:"클라우드 서비스 관련 기술 이슈를 분석하고 고객과 내부 팀을 지원합니다. 기술 이해와 고객 커뮤니케이션을 동시에 요구하는 역할입니다.",                    traits:["기술 지원","문제 해결","고객 소통"],        mentor:{ name:"이정",  role:"Technical Support Manager",           description:"", photo:"02_이미지/멘토/r10/photo.jpg", qr:"02_이미지/멘토/r10/qr.png", linkedin:"https://www.linkedin.com/in/", status:"해당 멘토는 1년동안 같은 팀에서 근무할 예정이에요." }, teams:["GCO(Global Cloud Operations) APJ"] },
+    { id:"r11", entity:"SAP Labs Korea", boardArea:"Product&Engineering",   category:"Product&Engineering",          jobTitle:"코어 개발 Developer",                 title:"코어 개발 Developer",                 subtitle:"HANA DB 엔진 핵심 로직을 개발하는 엔지니어",            description:"HANA Cloud의 커널, SQL 엔진, 메타데이터 등 데이터베이스 핵심 레이어를 개발합니다. 저수준 시스템과 성능에 깊은 관심이 있는 엔지니어에게 적합합니다.",   traits:["저수준 개발","DB 엔진","성능 최적화"],      mentor:{ name:"사아자", role:"코어 개발 Developer",                 description:"", photo:"02_이미지/멘토/r11/photo.jpg", qr:"02_이미지/멘토/r11/qr.png", linkedin:"https://www.linkedin.com/in/", status:"해당 멘토는 1년동안 같은 팀에서 근무할 예정이에요." }, teams:["HCDC Kernel Metadata and Replication","Database Core SQL Plan Mgmt. - 1","Database Core SQL Plan Mgmt. - 2","Database Core SQL Engine5"] },
+    { id:"r12", entity:"SAP Labs Korea", boardArea:"Product&Engineering",   category:"Product&Engineering",          jobTitle:"인프라 지원 Developer",               title:"인프라 지원 Developer",               subtitle:"HANA Cloud 운영 인프라를 구축하는 개발자",              description:"HANA Cloud의 안정적 운영을 위한 모니터링, Observability, QA 인프라를 구축합니다. 자동화와 시스템 안정성에 집중하는 역할입니다.",                        traits:["모니터링","자동화","QA 인프라"],             mentor:{ name:"차카타", role:"인프라 지원 Developer",               description:"", photo:"02_이미지/멘토/r12/photo.jpg", qr:"02_이미지/멘토/r12/qr.png", linkedin:"https://www.linkedin.com/in/", status:"해당 멘토는 1년동안 같은 팀에서 근무할 예정이에요." }, teams:["HANA Cloud Database Data Federation","HCDC DIA Session, EAPI and intelligence","HANA Cloud Observability Service","HANA QA Infrastructure Platform Development"] },
+    { id:"r13", entity:"SAP Labs Korea", boardArea:"Product&Engineering",   category:"Product&Engineering",          jobTitle:"프로덕트 개발 Developer",             title:"프로덕트 개발 Developer",             subtitle:"데이터·분석 제품 기능을 개발하는 엔지니어",              description:"HANA Cloud의 데이터 분석, API, 시뮬레이션 등 제품 기능을 개발합니다. 데이터 파이프라인과 비즈니스 로직을 직접 구현하는 역할입니다.",                    traits:["데이터 분석","API 개발","제품 기능"],        mentor:{ name:"곽채연", role:"프로덕트 개발 Developer",             description:"", photo:"02_이미지/멘토/r13/photo.jpg", qr:"02_이미지/멘토/r13/qr.png", linkedin:"https://www.linkedin.com/in/", status:"해당 멘토는 1년동안 같은 팀에서 근무할 예정이에요." }, teams:["Data & Analytics P&S, Simulation & Calculation team"] },
+    { id:"r14", entity:"SAP Labs Korea", boardArea:"Product&Engineering",   category:"Product&Engineering",          jobTitle:"테크니컬 써포트 Developer",           title:"테크니컬 써포트 Developer",           subtitle:"개발자와 고객 사이를 잇는 기술 지원 전문가",             description:"HANA를 활용하는 고객사와 개발팀을 기술적으로 지원합니다. 깊은 기술 이해와 문제 해결 능력으로 복잡한 이슈를 디버깅하고 해결합니다.",                      traits:["기술 지원","디버깅","문제 해결"],            mentor:{ name:"박윤서", role:"테크니컬 써포트 Developer",            description:"", photo:"02_이미지/멘토/r14/photo.jpg", qr:"02_이미지/멘토/r14/qr.png", linkedin:"https://www.linkedin.com/in/", status:"해당 멘토는 1년동안 같은 팀에서 근무할 예정이에요." }, teams:["HANA Development Support"] }
+  ]
+};
+
+// ── 상태 ──────────────────────────────────────────────
+let currentIndex = 0;
+let answers = [];
+let selectionLocked = false;
+
+// ── DOM ───────────────────────────────────────────────
+const pageLanding = document.getElementById('page-landing');
+const pageQuiz    = document.getElementById('page-quiz');
+const pageResult  = document.getElementById('page-result');
+const pageBrowse  = document.getElementById('page-browse');
+
+// 카테고리별 이모지
+const CAT_EMOJI = {
+  'Pre-sales': '🤝',
+  'Post-sales': '⚙️',
+  'GCO(Global Cloud Operations)': '☁️',
+  'Product&Engineering': '💻',
+};
+
+// ── Browse 열기/닫기 ───────────────────────────────────
+let browseFrom = 'result'; // 'result' or 'landing'
+
+function openBrowse(from) {
+  browseFrom = from;
+  pageResult.classList.remove('visible');
+  renderBrowseList('전체');
+  pageBrowse.style.display = 'flex';
+  pageBrowse.style.animation = 'pageSlideIn .32s cubic-bezier(.22,1,.36,1) both';
+}
+
+function closeBrowse() {
+  pageBrowse.style.display = 'none';
+  if (browseFrom === 'landing') {
+    pageLanding.style.display = '';
+  } else {
+    pageResult.classList.add('visible');
+  }
+}
+
+document.getElementById('btn-browse').addEventListener('click', () => openBrowse('result'));
+document.getElementById('btn-browse-back').addEventListener('click', closeBrowse);
+document.getElementById('btn-back-to-browse').addEventListener('click', () => {
+  const btn = document.getElementById('btn-back-to-browse');
+  pageResult.classList.remove('visible');
+  btn.style.display = 'none';
+  btn.textContent = '← 목록으로'; // reset label
+  document.getElementById('btn-browse').style.display = '';
+  document.getElementById('btn-retry').style.display = '';
+  if (btn.dataset.dest === 'result') {
+    // 내 결과로 돌아가기
+    const ranked = getRankedResults(3);
+    const score = Math.max(ranked[0].pct, 55);
+    renderResultPage(ranked[0].result, score, ranked.slice(1));
+  } else {
+    openBrowse('result');
+  }
+  btn.dataset.dest = '';
+});
+
+// 필터 버튼
+document.getElementById('browse-filter').addEventListener('click', e => {
+  const btn = e.target.closest('.browse-filter-btn');
+  if (!btn) return;
+  document.querySelectorAll('.browse-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderBrowseList(btn.dataset.cat);
+});
+
+function renderBrowseList(cat) {
+  const list = document.getElementById('browse-list');
+  list.innerHTML = '';
+  const items = cat === '전체'
+    ? QUIZ.results
+    : QUIZ.results.filter(r => r.category === cat);
+
+  items.forEach((r, i) => {
+    const card = document.createElement('div');
+    card.className = 'browse-card';
+    card.style.animationDelay = `${i * 0.03}s`;
+    card.style.animation = `cardFadeUp .3s cubic-bezier(.22,1,.36,1) ${i * 0.03}s both`;
+    const emoji = CAT_EMOJI[r.category] || '📋';
+    const teams = (r.teams || []);
+    const teamsHTML = teams.length > 0
+      ? `<hr class="browse-card-divider">
+         <div class="browse-card-teams">
+           <span class="browse-card-teams-label">관련 팀</span>
+           ${teams.map(t => `<span class="browse-card-team-tag">${t}</span>`).join('')}
+         </div>`
+      : '';
+    card.innerHTML = `
+      <div class="browse-card-icon">${emoji}</div>
+      <span class="browse-card-team">${r.category}</span>
+      <span class="browse-card-job">${r.jobTitle}</span>${teamsHTML}`;
+    card.addEventListener('click', () => {
+      closeBrowse();
+      showResultById(r.id, true);
+    });
+    list.appendChild(card);
+  });
+}
+
+// ── 랜딩 초기화 ────────────────────────────────────────
+document.getElementById('landing-total').textContent = `${QUIZ.questions.length}개 질문`;
+
+document.getElementById('btn-start').addEventListener('click', () => {
+  pageLanding.style.display = 'none';
+  startQuiz();
+});
+
+document.getElementById('btn-landing-browse').addEventListener('click', () => {
+  pageLanding.style.display = 'none';
+  openBrowse('landing');
+});
+
+document.getElementById('btn-retry').addEventListener('click', () => {
+  pageResult.classList.remove('visible');
+  currentIndex = 0; answers = []; selectionLocked = false;
+  pageLanding.style.display = '';
+  // 랜딩 재애니메이션
+  pageLanding.style.animation = 'none';
+  requestAnimationFrame(() => { pageLanding.style.animation = ''; });
+});
+
+// ── 퀴즈 ──────────────────────────────────────────────
+function startQuiz() {
+  pageQuiz.classList.add('visible');
+  renderQuestion();
+}
+
+document.getElementById('quiz-back-btn').addEventListener('click', () => {
+  if (currentIndex === 0) return;
+  answers = answers.slice(0, -1);
+  currentIndex--;
+  renderQuestion();
+});
+
+function renderQuestion() {
+  selectionLocked = false;
+  const q = QUIZ.questions[currentIndex];
+  const total = QUIZ.questions.length;
+  const pct = Math.round(((currentIndex + 1) / total) * 100);
+
+  // 슬라이드 인 애니메이션
+  pageQuiz.classList.add('enter');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => { pageQuiz.classList.remove('enter'); pageQuiz.classList.add('slide'); });
+  });
+
+  document.getElementById('quiz-counter').textContent = `${currentIndex + 1} / ${total}`;
+  document.getElementById('progress-fill').style.width = `${pct}%`;
+  const backBtn = document.getElementById('quiz-back-btn');
+  if (backBtn) backBtn.classList.toggle('hidden', currentIndex === 0);
+
+  // 탭바
+  const tabBar = document.getElementById('tab-bar');
+  tabBar.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'tab-seg' + (i === currentIndex ? ' active' : i < currentIndex ? ' done' : '');
+    tabBar.appendChild(seg);
+  }
+
+  // 질문 이미지
+  const img = document.getElementById('q-img');
+  if (q.image) { img.src = q.image; img.style.display = 'block'; }
+  else { img.style.display = 'none'; }
+
+  // 질문 텍스트
+  document.getElementById('q-text').textContent = q.question;
+
+  // 선택지
+  const timeline = document.getElementById('timeline');
+  timeline.innerHTML = '';
+  q.options.forEach((opt, idx) => {
+    const item = document.createElement('div');
+    item.className = 'timeline-item';
+
+    // 타임라인 트랙
+    const track = document.createElement('div');
+    track.className = 'timeline-track';
+    const dot = document.createElement('div');
+    dot.className = 'timeline-dot';
+    dot.id = `dot-${idx}`;
+    track.appendChild(dot);
+    if (idx < q.options.length - 1) {
+      const line = document.createElement('div');
+      line.className = 'timeline-line';
+      track.appendChild(line);
+    }
+
+    // 카드 버튼
+    const card = document.createElement('button');
+    card.className = 'timeline-card';
+    card.innerHTML = `<span class="card-text">${opt.text}</span>
+      <svg class="chevron" width="7" height="12" viewBox="0 0 7 12" fill="none">
+        <path d="M1 1L6 6L1 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`;
+
+    card.addEventListener('click', () => handleAnswer(opt.scores, idx));
+
+    item.appendChild(track);
+    item.appendChild(card);
+    timeline.appendChild(item);
+  });
+
+  // 카드 재-애니메이션
+  const qCard = document.getElementById('question-card');
+  qCard.style.animation = 'none';
+  requestAnimationFrame(() => { qCard.style.animation = ''; });
+}
+
+function handleAnswer(value, selectedIdx) {
+  if (selectionLocked) return;
+  selectionLocked = true;
+
+  const cards = document.querySelectorAll('.timeline-card');
+  const dots  = document.querySelectorAll('.timeline-dot');
+
+  cards.forEach((c, i) => {
+    if (i === selectedIdx) {
+      c.classList.add('selected');
+      // ripple
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      c.appendChild(ripple);
+    } else {
+      c.classList.add('dimmed');
+    }
+    c.disabled = true;
+  });
+  dots[selectedIdx]?.classList.add('selected');
+
+  setTimeout(() => {
+    answers.push(value);
+    if (currentIndex + 1 >= QUIZ.questions.length) {
+      showResult();
+    } else {
+      pageQuiz.classList.remove('slide');
+      currentIndex++;
+      renderQuestion();
+    }
+  }, 420);
+}
+
+// ── 결과 ──────────────────────────────────────────────
+function calcDimScores() {
+  // answers 배열의 각 선택 { D1, D2, ... }를 합산 → 사용자 차원 벡터 U
+  const dims = { D1:0,D2:0,D3:0,D4:0,D5:0,D6:0,D7:0,D8:0 };
+  answers.forEach(s => {
+    Object.entries(s).forEach(([d, pts]) => { dims[d] = (dims[d] || 0) + pts; });
+  });
+  return dims;
+}
+
+function calcJobScores() {
+  const U = calcDimScores();
+  const uVec = [U.D1,U.D2,U.D3,U.D4,U.D5,U.D6,U.D7,U.D8];
+  // 차원별 실제 최대 획득 가능 점수: D1=6,D2=6,D3=8,D4=4,D5=6,D6=6,D7=6,D8=4
+  const maxVec = [6,6,8,4,6,6,6,4];
+  const result = {};
+  Object.entries(QUIZ.jobDims).forEach(([id, jVec]) => {
+    const dot = uVec.reduce((acc, u, i) => acc + u * jVec[i], 0);
+    // 실제 최대 dot으로 정규화 (이론값 대신 전수조사 실측값)
+    const norm = QUIZ.jobNorm[id] || maxVec.reduce((acc, m, i) => acc + m * jVec[i], 0);
+    result[id] = norm > 0 ? dot / norm : 0;
+  });
+  return result;
+}
+
+function getResult() {
+  const scores = calcJobScores();
+  const topId = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+  return QUIZ.results.find(r => r.id === topId) || QUIZ.results[0];
+}
+
+function getRankedResults(n) {
+  const scores = calcJobScores();
+  return Object.entries(scores)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n)
+    .map(([id, ratio]) => ({
+      result: QUIZ.results.find(r => r.id === id),
+      pct: Math.min(Math.max(Math.round(ratio * 100), 1), 100),
+    }))
+    .filter(x => x.result);
+}
+
+function showResult() {
+  pageQuiz.classList.remove('visible', 'slide', 'enter');
+
+  const ranked = getRankedResults(3);
+  const score = Math.max(ranked[0].pct, 55);
+
+  renderResultPage(ranked[0].result, score, ranked.slice(1));
+}
+
+function showResultById(id, fromBrowse) {
+  const result = QUIZ.results.find(r => r.id === id) || QUIZ.results[0];
+  pageLanding.style.display = 'none';
+  if (fromBrowse) {
+    document.getElementById('btn-back-to-browse').style.display = '';
+    document.getElementById('btn-browse').style.display = 'none';
+    document.getElementById('btn-retry').style.display = 'none';
+  }
+  renderResultPage(result, null, []);
+}
+
+function renderResultPage(result, score, runners) {
+  const mentor = result.mentor;
+  const circumference = 2 * Math.PI * 30;
+
+  // breadcrumb
+  const bcEl = document.getElementById('result-breadcrumb');
+  if (result.entity || result.boardArea) {
+    const parts = [result.entity, result.boardArea].filter(Boolean);
+    bcEl.innerHTML = parts.join('<span>›</span>');
+  } else {
+    bcEl.textContent = '';
+  }
+  document.getElementById('result-type-tag').textContent = result.category;
+  document.getElementById('result-title').textContent     = result.title;
+  document.getElementById('result-job-title').textContent = result.jobTitle || '';
+  document.getElementById('result-subtitle').textContent  = result.subtitle;
+  document.getElementById('result-desc').textContent      = result.description;
+
+  // 특성 pill
+  const traitsEl = document.getElementById('result-traits');
+  traitsEl.innerHTML = '';
+  result.traits.forEach(t => {
+    traitsEl.insertAdjacentHTML('beforeend',
+      `<span class="trait"><span class="trait-inner">${t}</span></span>`);
+  });
+
+  // 관련 팀
+  const teamsWrap = document.getElementById('result-teams');
+  const teamsList = document.getElementById('result-teams-list');
+  teamsList.innerHTML = '';
+  if (result.teams && result.teams.length > 0) {
+    result.teams.forEach(t => {
+      teamsList.insertAdjacentHTML('beforeend', `<span class="result-team-tag">${t}</span>`);
+    });
+    teamsWrap.style.display = 'flex';
+  } else {
+    teamsWrap.style.display = 'none';
+  }
+
+  // 링 차트
+  const circle  = document.getElementById('ring-circle');
+  const ringTxt = document.getElementById('ring-text');
+  const ringWrap = document.querySelector('.ring-wrap');
+  circle.setAttribute('stroke-dasharray', circumference);
+  circle.setAttribute('stroke-dashoffset', circumference);
+
+  if (score !== null) {
+    ringTxt.textContent = `${score}%`;
+    ringWrap.style.display = '';
+  } else {
+    ringWrap.style.display = 'none';
+  }
+
+  // 멘토 아바타
+  const avatarEl = document.getElementById('mentor-avatar');
+  avatarEl.innerHTML = '';
+  if (mentor.photo) {
+    const img = document.createElement('img');
+    img.src = mentor.photo; img.alt = mentor.name;
+    img.onerror = () => { img.remove(); avatarEl.textContent = mentor.name[0]; };
+    avatarEl.appendChild(img);
+  } else {
+    avatarEl.textContent = mentor.name[0];
+  }
+
+  document.getElementById('mentor-name').textContent = mentor.name;
+  document.getElementById('mentor-role').textContent = mentor.role;
+  document.getElementById('mentor-desc').textContent = mentor.description;
+
+  const statusEl = document.getElementById('mentor-status');
+  if (mentor.status) {
+    statusEl.textContent = mentor.status;
+    statusEl.classList.add('visible');
+  } else {
+    statusEl.textContent = '';
+    statusEl.classList.remove('visible');
+  }
+  document.getElementById('mentor-linkedin').href = mentor.linkedin || '#';
+
+  // QR
+  const qrArea = document.getElementById('qr-area');
+  if (mentor.qr) {
+    qrArea.innerHTML = `<img src="${mentor.qr}" alt="LinkedIn QR" class="qr-img"
+      onerror="this.parentNode.innerHTML='<div class=qr-placeholder>QR 준비 중</div>'"/>`;
+  } else {
+    qrArea.innerHTML = `<div class="qr-placeholder">QR 준비 중</div>`;
+  }
+
+  pageResult.classList.add('visible');
+
+  // 2·3순위
+  const runnerSection = document.getElementById('runner-up-section');
+  const runnerList    = document.getElementById('runner-up-list');
+  runnerList.innerHTML = '';
+  if (runners && runners.length > 0) {
+    runnerSection.style.display = 'flex';
+    runners.forEach(({ result: r, pct }, i) => {
+      const card = document.createElement('div');
+      card.className = 'runner-card';
+      card.innerHTML = `
+        <div class="runner-rank">${i + 2}</div>
+        <div class="runner-body">
+          <span class="runner-job">${r.jobTitle || r.title}</span>
+        </div>
+        <span class="runner-pct">${pct}%</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="flex-shrink:0;color:var(--sap-blue-mid)">
+          <path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      card.addEventListener('click', () => {
+        pageResult.classList.remove('visible');
+        const backBtn = document.getElementById('btn-back-to-browse');
+        backBtn.textContent = '← 내 결과로';
+        backBtn.dataset.dest = 'result';
+        backBtn.style.display = '';
+        document.getElementById('btn-browse').style.display = 'none';
+        document.getElementById('btn-retry').style.display = 'none';
+        renderResultPage(r, null, []);
+      });
+      runnerList.appendChild(card);
+    });
+  } else {
+    runnerSection.style.display = 'none';
+  }
+
+  // 링 애니메이션
+  if (score !== null) {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const target = circumference - (score / 100) * circumference;
+        circle.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(0.22,1,0.36,1)';
+        circle.style.strokeDashoffset = target;
+      });
+    });
+  }
+}
+</script>
+</body>
+</html>
